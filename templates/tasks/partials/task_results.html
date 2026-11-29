@@ -1,0 +1,13 @@
+<p class="small text-body-secondary" aria-live="polite">
+    Showing {{ tasks|length }} of {{ counts.total }} task{{ counts.total|pluralize }}
+</p>
+
+<ul class="list-group shadow-sm">
+    {% for task in tasks %}
+        {% include "tasks/partials/task_item.html" %}
+    {% empty %}
+        <li class="list-group-item text-body-secondary">
+            {% if counts.total %}No tasks match your search or filters.{% else %}No tasks yet. Add one with the form.{% endif %}
+        </li>
+    {% endfor %}
+</ul>

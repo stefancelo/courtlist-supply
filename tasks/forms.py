@@ -73,6 +73,8 @@ class TaskFilterForm(BootstrapFormMixin, forms.Form):
     )
 
     def __init__(self, *args, **kwargs):
+        # "filter-" ids, so they don't clash with the add form's fields (both have "priority")
+        kwargs.setdefault("auto_id", "filter-%s")
         super().__init__(*args, **kwargs)
         self.fields["q"].widget.attrs["placeholder"] = "Name or description"
 

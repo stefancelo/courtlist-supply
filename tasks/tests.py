@@ -80,3 +80,24 @@ class TaskTests(TestCase):
         response = self.client.get(reverse("tasks:list"), {"q": "towel", "status": "completed"})
         self.assertEqual([task.title for task in response.context["tasks"]], ["Order towels"])
         self.assertEqual(response.context["counts"], {"total": 2, "completed": 1, "pending": 1})
+
+
+    def test_editing_inside_the_list_with_fetch(self):
+        url = reverse("tasks:update", args=[self.task.pk])
+        prefix = f"edit-{self.task.pk}-"
+        self.assertIn("Editing task", self.client.get(url, headers=FETCH).json()["html"])
+
+        bad = {prefix + "title": "ab", prefix + "description": "x", prefix + "due_date": self.today, prefix + "priority": "low"}
+        response = self.client.post(url, bad, headers=FETCH).json()
+        self.assertFalse(response["ok"])
+        self.assertIn("at least 3 characters", response["html"])
+
+        good = dict(bad, **{prefix + "title": "Tape the three-point line"})
+        self.assertTrue(self.client.post(url, good, headers=FETCH).json()["ok"])
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.title, "Tape the three-point line")
+
+    def test_filters_with_fetch_send_only_the_list(self):
+        response = self.client.get(reverse("tasks:list"), {"q": "tape"}, headers=FETCH)
+        self.assertContains(response, "Tape the court")
+        self.assertNotContains(response, "Add a task")

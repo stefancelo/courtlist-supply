@@ -488,3 +488,10 @@ main h1::after {
     animation: none;
   }
 }
+
+
+/* Tasks: a task being edited in the list gets an orange bar and a tinted background */
+.task-item.is-editing {
+  border-left: 4px solid var(--cl-orange);
+  background-color: var(--bs-tertiary-bg);
+}
