@@ -27,6 +27,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('orders/', include('orders.urls')),
     path('panel/', include('panel.urls')),
+    path("tasks/", include("tasks.urls")),
 ]
 
 # While developing (DEBUG on), Django itself serves uploaded images from the media folder.

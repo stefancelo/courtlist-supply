@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'gameweek',
     'orders',
     'panel',
+    "tasks",
 ]
 
 AUTH_USER_MODEL = 'accounts.User'

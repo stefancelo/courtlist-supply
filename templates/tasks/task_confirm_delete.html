@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Delete task{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <h1 class="mb-4">Delete task</h1>
+                <div class="card border-danger">
+                    <div class="card-body">
+                        <p>Are you sure you want to delete <strong>{{ task.title }}</strong>? This can't be undone.</p>
+                        <form method="post" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Yes, delete</button>
+                            <a href="{% url 'tasks:list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

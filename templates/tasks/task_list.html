@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Tasks{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+        <h1 class="mb-1">Tasks</h1>
+        <p class="text-body-secondary mb-4">Your own game-day tasks. Only you can see them.</p>
+
+        <!-- Summary counters -->
+        <div class="row row-cols-3 g-3 mb-4 text-center">
+            {% include "tasks/partials/counter.html" with label="Total" value=counts.total %}
+            {% include "tasks/partials/counter.html" with label="Pending" value=counts.pending %}
+            {% include "tasks/partials/counter.html" with label="Completed" value=counts.completed %}
+        </div>
+
+        <div class="row g-4">
+            <!-- Add a task -->
+            <aside class="col-lg-4">
+                <section class="card shadow-sm" aria-labelledby="add-heading">
+                    <div class="card-body">
+                        <h2 id="add-heading" class="h5 mb-3">Add a task</h2>
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            {% include "partials/form_fields.html" %}
+                            <button type="submit" class="btn btn-orange w-100">Add task</button>
+                        </form>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- Search, filters and the list -->
+            <section class="col-lg-8" aria-labelledby="list-heading">
+                <h2 id="list-heading" class="visually-hidden">Your tasks</h2>
+                <form method="get" class="row g-2 align-items-end mb-3" novalidate>
+                    {% for field in filter_form %}
+                        <div class="col-12 col-sm-6 col-md-3">
+                            <label for="{{ field.id_for_label }}" class="form-label small mb-1">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                    {% endfor %}
+                    <div class="col-12 d-flex gap-2">
+                        <button type="submit" class="btn btn-orange">Apply</button>
+                        <a href="{{ request.path }}" class="btn btn-link">Clear</a>
+                    </div>
+                </form>
+
+                <p class="small text-body-secondary" aria-live="polite">
+                    Showing {{ tasks|length }} of {{ counts.total }} task{{ counts.total|pluralize }}
+                </p>
+
+                <ul class="list-group shadow-sm">
+                    {% for task in tasks %}
+                        {% include "tasks/partials/task_item.html" %}
+                    {% empty %}
+                        <li class="list-group-item text-body-secondary">
+                            {% if counts.total %}No tasks match your search or filters.{% else %}No tasks yet. Add one with the form.{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </div>
+    </div>
+{% endblock %}

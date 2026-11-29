@@ -1,0 +1,9 @@
+{% extends "accounts/form_page.html" %}
+
+{% block title %}Edit task{% endblock %}
+{% block heading %}Edit task{% endblock %}
+{% block intro %}Change the name, description, due date or priority.{% endblock %}
+{% block button %}Save changes{% endblock %}
+{% block below %}
+    <a href="{% url 'tasks:list' %}" class="btn btn-link w-100 mt-2">Cancel</a>
+{% endblock %}

@@ -1,0 +1,82 @@
+from datetime import timedelta
+
+from django.contrib.auth.models import Group
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from accounts.models import User
+from accounts.roles import STAFF_GROUP
+
+from .models import Task
+
+FETCH = {"X-Requested-With": "fetch"}
+
+
+class TaskTests(TestCase):
+    """Checks that tasks are staff-only and private, and the midterm's form rules."""
+
+    @classmethod
+    def setUpTestData(cls):
+        group = Group.objects.create(name=STAFF_GROUP)
+        cls.staff = User.objects.create_user(username="staff", password="Test-pass-2026")
+        cls.other = User.objects.create_user(username="other", password="Test-pass-2026")
+        cls.fan = User.objects.create_user(username="fan", password="Test-pass-2026")
+        cls.staff.groups.add(group)
+        cls.other.groups.add(group)
+        cls.today = timezone.localdate()
+        cls.task = Task.objects.create(
+            owner=cls.staff, title="Tape the court", description="Media zone lines", due_date=cls.today
+        )
+
+    def setUp(self):
+        self.client.force_login(self.staff)
+
+    def add(self, **changes):
+        data = {"title": "Check shot clocks", "description": "Both baskets", "due_date": self.today, "priority": "high"}
+        data.update(changes)
+        return self.client.post(reverse("tasks:list"), data)
+
+    def test_fans_cannot_open_tasks(self):
+        self.client.force_login(self.fan)
+        self.assertEqual(self.client.get(reverse("tasks:list")).status_code, 403)
+
+    def test_staff_can_add_a_task(self):
+        self.assertRedirects(self.add(), reverse("tasks:list"))
+        self.assertEqual(self.staff.tasks.count(), 2)
+
+    def test_form_rules_from_the_midterm(self):
+        yesterday = self.today - timedelta(days=1)
+        for changes in ({"title": "ab"}, {"description": "   "}, {"due_date": yesterday}):
+            self.assertEqual(self.add(**changes).status_code, 200)  # page shown again with errors
+        self.assertEqual(Task.objects.count(), 1)
+
+    def test_overdue_task_keeps_its_date_when_edited(self):
+        last_week = self.today - timedelta(days=7)
+        Task.objects.filter(pk=self.task.pk).update(due_date=last_week)
+        data = {"title": "Tape the court again", "description": "x", "due_date": last_week, "priority": "low"}
+        self.client.post(reverse("tasks:update", args=[self.task.pk]), data)
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.title, "Tape the court again")
+
+    def test_other_staff_cannot_touch_my_task(self):
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(reverse("tasks:update", args=[self.task.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse("tasks:delete", args=[self.task.pk])).status_code, 404)
+        self.assertTrue(Task.objects.filter(pk=self.task.pk).exists())
+
+    def test_moving_a_card_with_fetch(self):
+        url = reverse("tasks:move", args=[self.task.pk])
+        response = self.client.post(url, {"status": "in-progress"}, headers=FETCH)
+        self.assertTrue(response.json()["ok"])
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.status, Task.Status.IN_PROGRESS)
+
+        response = self.client.post(url, {"status": "nowhere"}, headers=FETCH)
+        self.assertEqual(response.status_code, 400)
+
+    def test_search_and_filters(self):
+        Task.objects.create(owner=self.staff, title="Order towels", description="x", due_date=self.today, status="completed")
+        response = self.client.get(reverse("tasks:list"), {"q": "towel", "status": "completed"})
+        self.assertEqual([task.title for task in response.context["tasks"]], ["Order towels"])
+        self.assertEqual(response.context["counts"], {"total": 2, "completed": 1, "pending": 1})
