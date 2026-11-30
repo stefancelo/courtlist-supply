@@ -101,3 +101,10 @@ class TaskTests(TestCase):
         response = self.client.get(reverse("tasks:list"), {"q": "tape"}, headers=FETCH)
         self.assertContains(response, "Tape the court")
         self.assertNotContains(response, "Add a task")
+
+    def test_board_puts_tasks_in_their_columns(self):
+        Task.objects.create(owner=self.staff, title="Order towels", description="x", due_date=self.today, status="in-progress")
+        Task.objects.create(owner=self.other, title="Not mine", description="x", due_date=self.today)
+        response = self.client.get(reverse("tasks:board"))
+        columns = {column["status"]: [task.title for task in column["tasks"]] for column in response.context["columns"]}
+        self.assertEqual(columns, {"todo": ["Tape the court"], "in-progress": ["Order towels"], "completed": []})

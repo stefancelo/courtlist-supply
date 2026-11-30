@@ -1,0 +1,6 @@
+<a
+    href="{% url view_name %}"
+    class="btn btn-sm {% if request.resolver_match.view_name == view_name %}btn-orange{% else %}btn-outline-secondary{% endif %}"
+    {% if request.resolver_match.view_name == view_name %}aria-current="page"{% endif %}>
+    <i class="bi {{ icon }} me-1" aria-hidden="true"></i>{{ label }}
+</a>

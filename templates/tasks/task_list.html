@@ -5,8 +5,7 @@
 
 {% block content %}
     <div class="container py-4">
-        <h1 class="mb-1">Tasks</h1>
-        <p class="text-body-secondary mb-4">Your own game-day tasks. Only you can see them.</p>
+        {% include "tasks/partials/page_header.html" with intro="Your own game-day tasks. Only you can see them." %}
 
         <!-- Summary counters -->
         <div class="row row-cols-3 g-3 mb-4 text-center">

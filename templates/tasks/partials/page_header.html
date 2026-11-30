@@ -1,0 +1,10 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">Tasks</h1>
+        <p class="text-body-secondary mb-0">{{ intro }}</p>
+    </div>
+    <nav class="btn-group" aria-label="Task views">
+        {% include "tasks/partials/view_link.html" with view_name="tasks:list" icon="bi-list-ul" label="List" %}
+        {% include "tasks/partials/view_link.html" with view_name="tasks:board" icon="bi-kanban" label="Board" %}
+    </nav>
+</div>

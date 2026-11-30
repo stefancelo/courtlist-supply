@@ -1,5 +1,7 @@
 <span class="badge {% if task.priority == 'high' %}text-bg-danger{% elif task.priority == 'medium' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ task.get_priority_display }}</span>
-<span class="badge {% if task.status == 'completed' %}text-bg-success{% elif task.status == 'in-progress' %}text-bg-info{% else %}text-bg-light border{% endif %}">{{ task.get_status_display }}</span>
+{% if not hide_status %}
+    <span class="badge {% if task.status == 'completed' %}text-bg-success{% elif task.status == 'in-progress' %}text-bg-info{% else %}text-bg-light border{% endif %}">{{ task.get_status_display }}</span>
+{% endif %}
 {% if task.is_overdue %}
-    <span class="badge text-bg-danger">Overdue</span>
+    <span class="badge text-bg-danger overdue-badge">Overdue</span>
 {% endif %}

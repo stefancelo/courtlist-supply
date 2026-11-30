@@ -495,3 +495,23 @@ main h1::after {
   border-left: 4px solid var(--cl-orange);
   background-color: var(--bs-tertiary-bg);
 }
+
+
+/* Kanban board: completed cards are crossed out (and no longer overdue), and an empty column says so */
+.kanban-card.is-completed .kanban-title {
+  text-decoration: line-through;
+  color: var(--bs-secondary-color);
+}
+
+.kanban-card.is-completed .overdue-badge {
+  display: none;
+}
+
+.kanban-dropzone:not(:has(.kanban-card))::before {
+  content: "No tasks here";
+  display: block;
+  padding-top: 2rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}

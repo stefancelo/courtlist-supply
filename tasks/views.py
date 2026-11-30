@@ -74,6 +74,18 @@ def task_list(request):
         return render(request, "tasks/partials/task_results.html", context)
     return render(request, "tasks/task_list.html", context)
 
+@staff_required
+def task_board(request):
+    """The Kanban board: one column per status. Cards are moved by dragging (board.js)
+    or with each card's "Move to" dropdown, both saved through task_move."""
+    tasks = request.user.tasks.all()
+    columns = [
+        {"status": value, "label": label, "tasks": [task for task in tasks if task.status == value]}
+        for value, label in Task.Status.choices
+    ]
+    return render(
+        request, "tasks/task_board.html", {"columns": columns, "statuses": Task.Status.choices}
+    )
 
 @staff_required
 def task_update(request, pk):
