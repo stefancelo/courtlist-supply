@@ -313,8 +313,8 @@ main h1::after {
 
 /* Active category in the sidebar uses the brand orange instead of Bootstrap blue */
 .list-group {
-  --bs-list-group-active-bg: var(--cl-orange);
-  --bs-list-group-active-border-color: var(--cl-orange);
+  --bs-list-group-active-bg: #c2410c;
+  --bs-list-group-active-border-color: #c2410c;
 }
 
 /* Breadcrumb links in the brand orange instead of Bootstrap blue */
@@ -341,7 +341,7 @@ main h1::after {
 }
 
 .badge-orange {
-  background-color: var(--cl-orange);
+  background-color: #c2410c;
   color: #fff;
 }
 
@@ -514,4 +514,10 @@ main h1::after {
   text-align: center;
   font-size: 0.875rem;
   color: var(--bs-secondary-color);
+}
+
+/* Dark mode: Bootstrap's red outline buttons are too dark to read on the dark background */
+[data-bs-theme="dark"] .btn-outline-danger {
+  --bs-btn-color: #ea868f;
+  --bs-btn-border-color: #ea868f;
 }

@@ -54,7 +54,14 @@
                         <span class="small text-body-secondary"><span class="live-dot" aria-hidden="true"></span>Live</span>
                     </div>
 
-                    <div id="chat-messages" class="chat-messages" data-url="{% url 'gameweek:chat' %}" aria-live="polite">
+                    <div
+                        id="chat-messages"
+                        class="chat-messages"
+                        data-url="{% url 'gameweek:chat' %}"
+                        role="log"
+                        aria-live="polite"
+                        aria-label="Chat messages"
+                        tabindex="0">
                         {% for comment in comments %}
                             {% include "gameweek/partials/chat_message.html" %}
                         {% empty %}
