@@ -57,6 +57,35 @@
         </div>
         
         {% if is_courtlist_staff %}
+            <section class="mb-5" aria-labelledby="tasks-heading">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 id="tasks-heading" class="h4 mb-0">Your tasks</h2>
+                    <a href="{% url 'tasks:board' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-kanban me-1" aria-hidden="true"></i>Open the board
+                    </a>
+                </div>
+                <div class="row row-cols-3 g-3 mb-3 text-center">
+                    {% include "tasks/partials/counter.html" with key="pending" label="Pending" value=task_stats.pending %}
+                    {% include "tasks/partials/counter.html" with key="due-today" label="Due today" value=task_stats.due_today %}
+                    {% include "tasks/partials/counter.html" with key="overdue" label="Overdue" value=task_stats.overdue %}
+                </div>
+                <ul class="list-group">
+                    {% for task in next_tasks %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                            <span>
+                                {{ task.title }}
+                                <span class="d-block small text-body-secondary">Due {{ task.due_date|date:"j M Y" }}</span>
+                            </span>
+                            <span class="d-flex flex-wrap justify-content-end gap-1">{% include "tasks/partials/task_badges.html" %}</span>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-body-secondary">
+                            Nothing pending. <a href="{% url 'tasks:list' %}">Add a task</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+
             <section class="mb-5" aria-labelledby="recommended-heading">
                 <h2 id="recommended-heading" class="h4 mb-3">Recommended for you</h2>
                 {% include "catalogue/partials/item_grid.html" with items=recommendations empty_text="Browse the shop to get personal suggestions." %}

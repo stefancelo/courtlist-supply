@@ -1,11 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.db.models import Max
+from django.db.models import Count, Max, Q
 from django.shortcuts import redirect, render
+from django.utils import timezone
 
 from catalogue.models import Item
 from catalogue.recommender import recommend_for
+from tasks.models import Task
 
 from .roles import is_courtlist_staff
 
@@ -61,7 +63,15 @@ def dashboard(request):
     }
 
     if is_courtlist_staff(user):
+        today = timezone.localdate()
+        open_tasks = user.tasks.exclude(status=Task.Status.COMPLETED)
         context |= {
+            "task_stats": open_tasks.aggregate(
+                pending=Count("id"),
+                due_today=Count("id", filter=Q(due_date=today)),
+                overdue=Count("id", filter=Q(due_date__lt=today)),
+            ),
+            "next_tasks": open_tasks[:3],
             "recommendations": recommend_for(user),
             "recent_items": (
                 Item.objects.filter(views__user=user, is_active=True)

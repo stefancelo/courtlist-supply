@@ -1,6 +1,8 @@
 from datetime import timedelta
+from io import StringIO
 
 from django.contrib.auth.models import Group
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -108,3 +110,16 @@ class TaskTests(TestCase):
         response = self.client.get(reverse("tasks:board"))
         columns = {column["status"]: [task.title for task in column["tasks"]] for column in response.context["columns"]}
         self.assertEqual(columns, {"todo": ["Tape the court"], "in-progress": ["Order towels"], "completed": []})
+
+    def test_seed_tasks_can_run_twice_without_doubling(self):
+        demo = User.objects.create_user(username="demo_staff", password="Test-pass-2026")
+        call_command("seed_tasks", stdout=StringIO())
+        call_command("seed_tasks", stdout=StringIO())
+        self.assertEqual(demo.tasks.count(), 10)
+        self.assertEqual(demo.tasks.filter(status="completed").count(), 2)
+
+    def test_dashboard_shows_task_summary_to_staff(self):
+        Task.objects.create(owner=self.staff, title="Old job", description="x", due_date=self.today - timedelta(days=3))
+        response = self.client.get(reverse("accounts:dashboard"))
+        self.assertEqual(response.context["task_stats"], {"pending": 2, "due_today": 1, "overdue": 1})
+        self.assertContains(response, "Open the board")
