@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+    <div class="container py-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'orders:cart' %}">Your cart</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+            </ol>
+        </nav>
+        <h1 class="mb-4">Checkout</h1>
+
+        <div class="row g-4">
+            <!-- Order summary: on the right on wide screens, first on phones -->
+            <aside class="col-lg-5 order-lg-2" aria-labelledby="summary-heading">
+                <section class="card shadow-sm">
+                    <div class="card-body">
+                        <h2 id="summary-heading" class="h5 mb-3">Your order</h2>
+                        <ul class="list-unstyled mb-3">
+                            {% for line in lines %}
+                                <li class="d-flex justify-content-between gap-2 py-2 border-bottom">
+                                    <span>
+                                        {{ line.item.name }}
+                                        <span class="d-block small text-body-secondary">
+                                            {% if line.size %}Size {{ line.size }} · {% endif %}{{ line.quantity }} x €{{ line.item.price }}
+                                        </span>
+                                    </span>
+                                    <span class="fw-semibold text-nowrap">€{{ line.line_total }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <p class="d-flex justify-content-between fs-5 mb-3">
+                            <span>Total</span><strong>€{{ total }}</strong>
+                        </p>
+                        <a href="{% url 'orders:cart' %}" class="small">
+                            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to the cart to change it
+                        </a>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- Contact, delivery and payment -->
+            <div class="col-lg-7 order-lg-1">
+                <form method="post" class="card shadow-sm" novalidate>
+                    <div class="card-body">
+                        {% csrf_token %}
+                        {% for error in form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">{{ error }}</div>
+                        {% endfor %}
+
+                        <h2 class="h5 mb-1">Contact details</h2>
+                        <p class="small text-body-secondary mb-3">
+                            Filled in from <a href="{% url 'accounts:profile' %}">your profile</a>. Change them here for this order only.
+                        </p>
+                        {% include "partials/field.html" with field=form.full_name %}
+                        <div class="row g-md-3">
+                            <div class="col-md-6">{% include "partials/field.html" with field=form.email %}</div>
+                            <div class="col-md-6">{% include "partials/field.html" with field=form.phone %}</div>
+                        </div>
+
+                        <h2 class="h5 mt-2 mb-3">Delivery address</h2>
+                        {% include "partials/field.html" with field=form.address %}
+                        <div class="row g-md-3">
+                            <div class="col-md-5">{% include "partials/field.html" with field=form.city %}</div>
+                            <div class="col-md-3">{% include "partials/field.html" with field=form.postal_code %}</div>
+                            <div class="col-md-4">{% include "partials/field.html" with field=form.country %}</div>
+                        </div>
+                        {% include "partials/field.html" with field=form.notes %}
+
+                        <h2 class="h5 mt-2 mb-3">Payment</h2>
+                        {% include "partials/field.html" with field=form.payment %}
+
+                        <button type="submit" class="btn btn-orange btn-lg w-100">Place order · €{{ total }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'js/phone-prefix.js' %}"></script>
+{% endblock %}

@@ -17,9 +17,9 @@ from accounts.roles import STAFF_GROUP
 from gameweek.models import Team
 
 DEMO_USERS = [
-    {"username": "demo_admin", "first_name": "Elena", "last_name": "Papadopoulou", "role": "admin", "club": None},
-    {"username": "demo_staff", "first_name": "Nikos", "last_name": "Georgiou", "role": "staff", "club": "panathinaikos"},
-    {"username": "demo_fan", "first_name": "Marko", "last_name": "Jovanovic", "role": "fan", "club": "partizan"},
+    {"username": "demo_admin", "first_name": "Elena", "last_name": "Papadopoulou", "role": "admin", "club": None, "phone": ("+30", "6900000001")},
+    {"username": "demo_staff", "first_name": "Nikos", "last_name": "Georgiou", "role": "staff", "club": "panathinaikos", "phone": ("+30", "6900000002")},
+    {"username": "demo_fan", "first_name": "Marko", "last_name": "Jovanovic", "role": "fan", "club": "partizan", "phone": ("+381", "600000003")},
 ]
 
 
@@ -39,6 +39,7 @@ class Command(BaseCommand):
             user.last_name = data["last_name"]
             user.email = f"{data['username']}@courtlist.com"
             user.club = Team.objects.filter(slug=data["club"]).first() if data["club"] else None
+            user.phone_prefix, user.phone = data["phone"]
 
             # Only the admin gets full rights and access to the Django admin
             is_admin = data["role"] == "admin"

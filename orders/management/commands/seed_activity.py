@@ -37,6 +37,15 @@ SEARCH_TERMS = [
     "fox 40", "towel", "first aid", "jacket", "hyperice", "shot clock",
 ]
 
+# Where each staff member's demo orders are delivered: their club's arena
+# (street, city, postal code, country, phone country code)
+ARENAS = {
+    "demo_staff": ("Spyrou Louis 1", "Marousi", "151 23", "Greece", "+30"),
+    "staff_olympiacos": ("Ethnarchou Makariou", "Neo Faliro", "185 47", "Greece", "+30"),
+    "staff_real_madrid": ("Avenida de Felipe II", "Madrid", "28009", "Spain", "+34"),
+    "staff_zalgiris": ("Karaliaus Mindaugo pr. 50", "Kaunas", "44334", "Lithuania", "+370"),
+}
+
 REVIEWS = {
     5: "Exactly what we needed on game night.",
     4: "Good quality, arrived quickly.",
@@ -97,7 +106,8 @@ class Command(BaseCommand):
                         )
                         ordered[person.pk].append((item, when))
                     total = sum(line.unit_price * line.quantity for line in lines)
-                    orders.append((Order(user=person, total=total), when))
+                    payment = rng.choice(Order.Payment.values)
+                    orders.append((Order(user=person, total=total, payment=payment, **self.delivery(person)), when))
                     order_lines.append(lines)
 
         saved_orders = save_with_dates(Order, orders, ["created_at"])
@@ -145,6 +155,21 @@ class Command(BaseCommand):
         Rating.objects.filter(user__in=staff).delete()
         ItemView.objects.filter(user__in=staff).delete()
         SearchQuery.objects.filter(user__in=staff).delete()
+
+    @staticmethod
+    def delivery(person):
+        """The contact and delivery details of a demo order: the staff member's arena."""
+        street, city, postal_code, country, prefix = ARENAS.get(person.username, ARENAS["demo_staff"])
+        return {
+            "full_name": person.get_full_name() or person.username,
+            "email": person.email or f"{person.username}@courtlist.example",
+            "phone_prefix": prefix,
+            "phone": "2100000000",
+            "address": street,
+            "city": city,
+            "postal_code": postal_code,
+            "country": country,
+        }
 
     @staticmethod
     def moment(days_ago, rng):

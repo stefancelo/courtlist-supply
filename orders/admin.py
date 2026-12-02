@@ -13,6 +13,6 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ["id", "user", "created_at", "total"]
-    list_filter = ["created_at"]
+    list_display = ["id", "user", "created_at", "total", "city", "payment"]
+    list_filter = ["created_at", "payment"]
     inlines = [OrderItemInline]

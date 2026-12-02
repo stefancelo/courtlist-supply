@@ -2,6 +2,9 @@ from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 from django.db import models
 
+# Used by the profile's phone number and by the phone on each order
+phone_validator = RegexValidator(r"^\d{6,14}$", "Enter 6 to 14 digits, without spaces or the country code.")
+
 
 class User(AbstractUser):
     """A CourtList user: Django's built-in user plus their club and phone number."""
@@ -38,9 +41,7 @@ class User(AbstractUser):
         "phone number",
         max_length=14,
         blank=True,
-        validators=[
-            RegexValidator(r"^\d{6,14}$", "Enter 6 to 14 digits, without spaces or the country code."),
-        ],
+        validators=[phone_validator],
     )
 
     def __str__(self):

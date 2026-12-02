@@ -1,0 +1,56 @@
+{% comment %}
+One form field with its label, help text and errors. form_fields.html uses it for every field
+of a form; a page that lays its form out in sections includes it once per field instead.
+The phone number is drawn together with its country code (form.phone_prefix).
+{% endcomment %}
+<div class="mb-3">
+    {% if field.widget_type == "checkbox" %}
+        <div class="form-check">
+            {{ field }}
+            <label for="{{ field.id_for_label }}" class="form-check-label">{{ field.label }}</label>
+        </div>
+    {% elif field.widget_type == "radioselect" %}
+        <fieldset>
+            <legend class="form-label fs-6">{{ field.label }}</legend>
+            {% for radio in field %}
+                <div class="form-check">
+                    {{ radio.tag }}
+                    <label for="{{ radio.id_for_label }}" class="form-check-label">{{ radio.choice_label }}</label>
+                </div>
+            {% endfor %}
+        </fieldset>
+    {% else %}
+        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+        {% if field.widget_type == "password" %}
+            <div class="input-group">
+                {{ field }}
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary password-toggle"
+                    aria-controls="{{ field.auto_id }}"
+                    aria-label="Show password"
+                    aria-pressed="false">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+            </div>
+        {% elif field.name == "phone" and form.phone_prefix %}
+            <div class="input-group">
+                {{ form.phone_prefix }}
+                {{ field }}
+            </div>
+        {% else %}
+            {{ field }}
+        {% endif %}
+    {% endif %}
+    {% if field.help_text %}
+        <div class="form-text">{{ field.help_text|safe }}</div>
+    {% endif %}
+    {% for error in field.errors %}
+        <div id="{{ field.auto_id }}_error" class="invalid-feedback d-block">{{ error }}</div>
+    {% endfor %}
+    {% if field.name == "phone" %}
+        {% for error in form.phone_prefix.errors %}
+            <div class="invalid-feedback d-block">{{ error }}</div>
+        {% endfor %}
+    {% endif %}
+</div>

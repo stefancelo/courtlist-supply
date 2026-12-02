@@ -39,5 +39,31 @@
         </ul>
 
         <p class="text-end fs-5">Total: <strong>€{{ order.total }}</strong></p>
+
+        {% if order.address %}
+            <section class="card" aria-labelledby="delivery-heading">
+                <div class="card-body">
+                    <h2 id="delivery-heading" class="h5 mb-3">Delivery and payment</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p class="mb-0">
+                                {{ order.full_name }}<br />
+                                {{ order.address }}<br />
+                                {{ order.postal_code }} {{ order.city }}<br />
+                                {{ order.country }}
+                            </p>
+                            {% if order.notes %}
+                                <p class="small text-body-secondary mt-2 mb-0">Note: {{ order.notes }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1">{{ order.email }}</p>
+                            <p class="mb-1">{{ order.phone_prefix }} {{ order.phone }}</p>
+                            <p class="mb-0"><span class="badge text-bg-secondary">{{ order.get_payment_display }}</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        {% endif %}
     </div>
 {% endblock %}

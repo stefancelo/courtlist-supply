@@ -9,6 +9,7 @@ from accounts.roles import staff_required
 from catalogue.models import Item
 
 from .cart import Cart
+from .forms import CheckoutForm
 from .models import Order, OrderItem
 
 
@@ -84,16 +85,31 @@ def cart_update(request):
 
 
 
+def profile_details(user):
+    """The contact details the checkout form starts with, taken from the user's profile."""
+    return {
+        "full_name": user.get_full_name(),
+        "email": user.email,
+        "phone_prefix": user.phone_prefix,
+        "phone": user.phone,
+    }
+
+
 @staff_required
-@require_POST
 def checkout(request):
-    """Turns the cart into an order. Everything happens in one transaction: if any item
-    no longer has enough stock, nothing is saved and the user is told which item."""
+    """The checkout page. GET shows the order summary and the form: contact details are
+    filled in from the profile, the address and payment method are chosen by the user.
+    POST places the order. Everything is saved in one transaction: if any item no longer
+    has enough stock, nothing is saved and the user is sent back to the cart."""
     cart = Cart(request)
     lines = list(cart)
     if not lines:
         messages.error(request, "Your cart is empty.")
         return redirect("orders:cart")
+
+    form = CheckoutForm(request.POST or None, initial=profile_details(request.user))
+    if request.method != "POST" or not form.is_valid():
+        return render(request, "orders/checkout.html", {"form": form, "lines": lines, "total": cart.total()})
 
     # How many pieces of each item the cart needs (one item can be in several sizes)
     needed = {}
@@ -107,10 +123,10 @@ def checkout(request):
             messages.error(request, f"Not enough stock for: {', '.join(short)}. Please lower the quantity.")
             return redirect("orders:cart")
 
-        order = Order.objects.create(
-            user=request.user,
-            total=sum(line["line_total"] for line in lines),
-        )
+        order = form.save(commit=False)
+        order.user = request.user
+        order.total = sum(line["line_total"] for line in lines)
+        order.save()
         OrderItem.objects.bulk_create(
             [
                 OrderItem(
@@ -127,7 +143,7 @@ def checkout(request):
             Item.objects.filter(pk=pk).update(stock=F("stock") - quantity)
 
     cart.clear()
-    messages.success(request, f"Order #{order.pk} placed. Thank you!")
+    messages.success(request, f"Order #{order.pk} placed. Payment: {order.get_payment_display()}. Thank you!")
     return redirect("orders:detail", pk=order.pk)
 
 
